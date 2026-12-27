@@ -3,7 +3,7 @@ const C = 'dlm-1', BIG = /\.(mp3|woff2)$/;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== C) await caches.delete(k); await self.clients.claim() })()));
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || e.request.headers.has('range')) return;
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.pathname.endsWith('.apk') || u.origin !== location.origin || e.request.headers.has('range')) return;
   e.respondWith((async () => { const c = await caches.open(C), h = BIG.test(u.pathname) && await c.match(e.request); if (h) return h;
     try { const r = await fetch(e.request, BIG.test(u.pathname) ? {} : { cache: 'no-cache' }); if (r.status === 200) c.put(e.request, r.clone()); return r } catch (x) { const o = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' && await c.match('./')); if (o) return o; throw x } })());
 });

@@ -16,6 +16,7 @@ let ready, uid = null; const isReady = new Promise(r => ready = r);
 const ERR = { 'auth/invalid-email': 'Cet e-mail n’est pas valide.', 'auth/missing-password': 'Tape ton mot de passe.', 'auth/weak-password': 'Mot de passe trop court : 6 caractères minimum.', 'auth/email-already-in-use': 'Il y a déjà un compte avec cet e-mail. Connecte-toi.', 'auth/invalid-credential': 'E-mail ou mot de passe incorrect.', 'auth/wrong-password': 'E-mail ou mot de passe incorrect.', 'auth/user-not-found': 'E-mail ou mot de passe incorrect.', 'auth/too-many-requests': 'Trop d’essais. Attends quelques minutes.', 'auth/network-request-failed': 'Pas de connexion internet.', 'auth/operation-not-allowed': 'La connexion par e-mail n’est pas activée sur le serveur.', 'permission-denied': 'Code d’invitation incorrect.', unavailable: 'Pas de connexion internet.' };
 const say = e => ERR[e?.code] || 'Ça n’a pas marché. Réessaie dans un instant.';
 let mode = 'in', busy = false;
+const APKL = !window.Appli && /Android/i.test(navigator.userAgent) ? '<a class="gl2 ga" href="dans-le-mille.apk" download>Télécharger l’appli Android</a>' : '';
 function gate(m, msg = '', ok = false) {
   mode = m; let g = $('gate'); if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.append(g) }
   const em = $('g-m')?.value || auth.currentUser?.email || '';
@@ -26,7 +27,7 @@ function gate(m, msg = '', ok = false) {
    ${m === 'up' || m === 'code' ? '<label>Code d’invitation<input id="g-c" autocomplete="off" autocapitalize="none" spellcheck="false"></label>' : ''}
    <p class="gm${ok ? ' ok' : ''}" role="alert">${esc(msg)}</p>
    <button class="gb">${{ in: 'Se connecter', up: 'Créer mon compte', code: 'Entrer', reset: 'Recevoir le lien' }[m]}</button>
-   ${m === 'in' ? '<button type="button" data-g="reset" class="gl2">Mot de passe oublié ?</button>' : m === 'reset' ? '<button type="button" data-g="in" class="gl2">Retour</button>' : m === 'code' ? '<button type="button" data-g="out" class="gl2">Changer de compte</button>' : ''}</form>`;
+   ${m === 'in' ? '<button type="button" data-g="reset" class="gl2">Mot de passe oublié ?</button>' : m === 'reset' ? '<button type="button" data-g="in" class="gl2">Retour</button>' : m === 'code' ? '<button type="button" data-g="out" class="gl2">Changer de compte</button>' : ''}${m === 'in' || m === 'up' ? APKL : ''}</form>`;
 }
 const member = () => fs.doc('members/' + uid);
 async function join(code) { await member().set({ code: code.trim(), at: Date.now() }); ls.set('fl_mb', uid) }
@@ -105,7 +106,7 @@ let room = null;
 window.claude = { use: async n => { await isReady; return n === 'db' ? fs : n === 'user' ? { id: async () => uid, can: async () => true } : n === 'assets' ? assets : n === 'room' ? (window.RTCPeerConnection ? room ??= makeRoom() : null) : null } };
 
 /* ---- réglages : compte et sauvegarde ---- */
-window.WEBSET = () => `<h2>Mon compte</h2><div class="cf"><p style="margin:0">Connecté avec <b>${esc(auth.currentUser?.email || 'ton compte')}</b>. Ton perso, tes stats et tes parties te suivent sur tous tes appareils.</p><div class="row">${window.Appli ? '' : '<button data-w="save">Télécharger une sauvegarde</button>'}<button data-w="load">Importer une sauvegarde</button><button data-w="out">Se déconnecter</button></div><input type="file" id="w-f" accept=".json,application/json" hidden></div>`;
+window.WEBSET = () => `<h2>Mon compte</h2><div class="cf"><p style="margin:0">Connecté avec <b>${esc(auth.currentUser?.email || 'ton compte')}</b>. Ton perso, tes stats et tes parties te suivent sur tous tes appareils.</p><div class="row">${window.Appli ? '' : '<button data-w="save">Télécharger une sauvegarde</button>'}<button data-w="load">Importer une sauvegarde</button><button data-w="out">Se déconnecter</button></div>${APKL.replace('gl2 ga', 'ga2')}<input type="file" id="w-f" accept=".json,application/json" hidden></div>`;
 let sure = 0;
 document.addEventListener('click', async e => {
   const b = e.target.closest?.('[data-w]'), F = window.FL; if (!b || !F) return; const w = b.dataset.w;

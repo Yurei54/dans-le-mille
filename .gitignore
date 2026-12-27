@@ -1,5 +1,6 @@
 *.jks
 *.apk
+!/dans-le-mille.apk
 *.idsig
 out/
 gen/
