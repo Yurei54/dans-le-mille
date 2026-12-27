@@ -1,0 +1,6 @@
+*.jks
+*.apk
+*.idsig
+out/
+gen/
+node_modules/

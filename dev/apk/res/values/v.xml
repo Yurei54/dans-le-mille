@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app_name">Dans le mille</string><color name="bg">#070C18</color><color name="bar">#03060E</color>
+<style name="App" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bar</item><item name="android:colorAccent">#4AA8FF</item></style></resources>
