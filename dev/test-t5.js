@@ -8,7 +8,7 @@ const u=Array.from({length:20},(_,i)=>'S'+(i+1));a(C({},[...u,'B25']).over);a(C(
 let s=C({b2:1},[...u,'B25']);a(!s.over);a(!C({b2:1},[...u,'B25','B25']).over);a(C({b2:1},[...u,'B25','B50']).over);a(!C({b2:1},[...u,'B50']).over);
 // défis
 const D=(df,t,n=1,o={})=>G('defi',{df,ne:5,...o},t,n);
-s=D('fish',['T20','T20','B50']);a(s.over);a.equal(s.tot[0].df.fish,1);a.match(s.ev.why,/réussi/);a(!D('fish',['B50','T20','T20']).over);a(!D('fish',['T20','T20','B25']).over);
+s=D('fish',['T20','T20','B50']);a(s.over);a.equal(s.tot[0].df.fish,1);a.match(s.ev.why,/vaincu/);a(!D('fish',['B50','T20','T20']).over);a(!D('fish',['T20','T20','B25']).over);
 s=D('t180',['T20','T20','T20']);a(s.over);a.equal(s.tot[0].aw.t180,1);a.equal(s.tot[0].df.t180,1);a.equal(s.tot[0].df.c150,1);
 a(D('sh20',['T20','S20','D20']).over);a(!D('sh20',['S20','S20','D20']).over);a.equal(D('sh20',['S20','S20','D20']).P[0].pts,2);
 a(D('c150',['T20','T20','D15']).over);a(!D('c150',['T20','T20','S20']).over);
@@ -17,5 +17,6 @@ s=D('t180',Array(10).fill(m3).flat(),2);a(!s.over);a.equal(s.round,6);
 // réussites dans les autres jeux
 s=G('x01',{start:501,out:'d',in:'s'},['T20','T20','T20']);a.equal(s.tot[0].df.t180,1);s=G('x01',{start:501,out:'d',in:'s'},['N180']);a.equal(s.tot[0].df.t180,1);a.equal(s.tot[0].df.c150,1);
 s=G('x01',{start:301,out:'d',in:'s'},['N131','T20','T20','B50']);a(s.over);a.equal(s.tot[0].df.fish,1);a.equal(G('x01',{start:501,out:'d',in:'s'},['T20','T20','B50']).tot[0].df.fish,undefined);
-let mx=0;for(let lv=1;lv<8;lv++)for(let g=0;g<120;g++){const cl=g%3===0,m={id:'d'+g+lv,mode:cl?'clock':'defi',opt:cl?{legs:1,jp:g%2,b2:g%4>1?1:0}:{legs:1,ne:10,df:['fish','t180','c150','sh20'][g%4]},pl:[{},{}],t:[]};let s=E.run(m),i=0;while(!s.over&&i++<1500){m.t.push(E.botThrow(m,s,lv).t);s=E.run(m)}a(s.over,m.mode+lv);mx=Math.max(mx,m.t.length)}
+s=D('hole',['B50','B50','B50']);a(s.over);a.equal(s.tot[0].df.hole,1);a(!D('hole',['B50','B25','B50']).over);
+let mx=0;for(let lv=1;lv<8;lv++)for(let g=0;g<120;g++){const cl=g%3===0,m={id:'d'+g+lv,mode:cl?'clock':'defi',opt:cl?{legs:1,jp:g%2,b2:g%4>1?1:0}:{legs:1,ne:10,df:['fish','t180','hole','sh20'][g%4]},pl:[{},{}],t:[]};let s=E.run(m),i=0;while(!s.over&&i++<1500){m.t.push(E.botThrow(m,s,lv).t);s=E.run(m)}a(s.over,m.mode+lv);mx=Math.max(mx,m.t.length)}
 console.log('horloge et défis ok, max flèches',mx);
