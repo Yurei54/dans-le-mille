@@ -34,3 +34,13 @@ s=K(901,['N180','N180','N180','N180','N141','D20'],{co:'d'});a(s.over);a.equal(s
 s=K(701,Array(10).fill(['N60','N45']).flat(),{},2);a(s.over);a.equal(s.winner,0);a(!s.ev.why);
 s=K(501,Array(20).fill('N45'),{},2);a(!s.over);a.equal(s.round,11);
 for(let g=0;g<40;g++){const m={id:'k'+g,mode:'defi',opt:{legs:1,df:'col',ne:10,pv:[501,701,901][g%3],co:g%2?'d':'l'},pl:[{},{}],t:[]};let q=E.run(m),i=0;while(!q.over&&i++<900){m.t.push(E.botThrow(m,q,1+g%7).t);q=E.run(m)}a(q.over)}console.log('colosse ok');
+// Colosse à plusieurs : chacun va au bout
+const X=(t,n=2,o={})=>K(501,t,{cx:1,...o},n),rp=(x,k)=>Array(k).fill(x).flat();
+s=X(['N180','N60','N180','N60','N141','S1',M,M]);a(!s.over);a.equal(s.P[0].ko,3);a.equal(s.cur,1);a.equal(s.round,4);
+s=X(['N180','N60','N180','N60','N141','N60',...rp(['N60'],3)]);a(!s.over);a.equal(s.cur,1);
+s=X(['N180','N60','N180','N60','N141','N60',...rp(['N60'],5),'N21']);a(s.over);a.equal(s.winner,0);a.equal(s.P[1].ko,9);a.equal(s.tot[1].df.c501,1);a.equal(s.tot[0].df.c501,1);
+s=X(['N180','N60','N180','N60','N141',...rp(['N45'],7)]);a(!s.over);s=X(['N180','N60','N180','N60','N141',...rp(['N45'],8)]);a(s.over);a.equal(s.winner,0);a(!s.P[1].ko);a.equal(s.tot[1].v,10);
+s=X(rp(['N45','N41'],10));a(s.over);a.equal(s.winner,0);a(!s.ev.why);s=X(rp(['N45'],20));a(!s.over);a.equal(s.round,11);
+s=X(['N60','N180','N60','N180','N60','N141'],3);a(!s.over);
+s=K(501,['N180','N60','N180','N60','N141'],{},2);a(s.over); // anciennes parties : inchangé
+for(let g=0;g<40;g++){const m={id:'c'+g,mode:'defi',opt:{legs:1,df:'col',ne:10,cx:1,pv:501,co:'l'},pl:[{},{},{}].slice(0,2+g%2),t:[]};let q=E.run(m),i=0;while(!q.over&&i++<900){m.t.push(E.botThrow(m,q,3+g%5).t);q=E.run(m)}a(q.over)}console.log('colosse à plusieurs ok');
