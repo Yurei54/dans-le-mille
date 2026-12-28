@@ -47,7 +47,7 @@ document.addEventListener('submit', async e => {
 });
 let hold = false, inside = false;
 async function enter() { inside = true; $('gate')?.remove(); ready() }
-function wipe() { for (const k of ['players', 'matches', 'me', 'claim', 'read', 'mb', 'vsSeen', 'vocR']) ls.del('fl_' + k) }
+function wipe() { for (const k of ['players', 'matches', 'me', 'claim', 'read', 'mb', 'vsSeen', 'vocR', 'sy']) ls.del('fl_' + k) }
 auth.onAuthStateChanged(async u => {
   if (hold) return;
   if (!u) { if (inside) { wipe(); return location.reload() } uid = null; return gate('in') }
