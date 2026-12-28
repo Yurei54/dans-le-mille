@@ -51,3 +51,10 @@ s=LV('t',['D1','T1']);a.equal(s.P[0].pts,1);s=LV('t',tt);a(s.over);a.match(s.ev.
 s=LV('d',['D1',...Array(73).fill(M)]);a(!s.over);s=LV('d',['D1',...Array(74).fill(M)]);a(s.over);a(!s.ev.why);a.equal(s.tot[0].v,25);
 s=LV('t',[M,M,M,'T1',M,M,...Array(144).fill(M)],2);a(s.over);a.equal(s.winner,1);s=LV('t',Array(150).fill(M),2);a(!s.over);a.equal(s.round,26);
 for(let g=0;g<60;g++){const m={id:'v'+g,mode:'clock',opt:{legs:1,lv:g%2?'d':'t'},pl:[{},{}],t:[]};let q=E.run(m),i=0;while(!q.over&&i++<2000){m.t.push(E.botThrow(m,q,1+g%7).t);q=E.run(m)}a(q.over)}console.log('horloge doubles et triples ok');
+// précision mesurée
+s=G('clock',{},['S1','M','T2']);a.equal(s.tot[0].sk.n,'101');s=LV('d',['D1','S2','D2']);a.equal(s.tot[0].sk.d,'101');s=LV('t',['T1','M']);a.equal(s.tot[0].sk.t,'10');
+s=G('bmaster',{nt:8},['B25','B50','M']);a.equal(s.tot[0].sk.b,'110');s=G('shanghai',{},['S1','T1','S5','S2']);a.equal(s.tot[0].sk.n,'1101');
+s=G('x01',{start:501,out:'d',in:'s'},['N60','T20','S1','M']);a.deepEqual(s.tot[0].xv,[[60,3],[61,3]]);console.log('précision ok');
+// prolongations : toujours une fin
+s=K(501,[...Array(18).fill('N45'),'N141','N141'],{cx:1},2);a(!s.over||s.ev.why);s=K(501,[...Array(20).fill('N45'),'N60','N45'],{cx:1},2);a(s.over);a.equal(s.winner,0);s=K(501,[...Array(20).fill('N45'),'N60','N60','N45','N60'],{cx:1},2);a.equal(s.winner,1);
+for(let g=0;g<700;g++){const m={id:'z'+g,mode:g%2?'clock':'defi',opt:g%2?{legs:1,lv:g%4>1?'d':'t'}:{legs:1,df:'col',ne:10,cx:g%4?1:0,pv:501,co:'l'},pl:[{},{}],t:[]};let q=E.run(m),i=0;while(!q.over&&i++<900){m.t.push(E.botThrow(m,q,1+g%3).t);q=E.run(m)}a(q.over,'sans fin '+g)}console.log('prolongations ok');
