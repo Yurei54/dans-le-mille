@@ -106,11 +106,20 @@ let room = null;
 window.claude = { use: async n => { await isReady; return n === 'db' ? fs : n === 'user' ? { id: async () => uid, can: async () => true } : n === 'assets' ? assets : n === 'room' ? (window.RTCPeerConnection ? room ??= makeRoom() : null) : null } };
 
 /* ---- réglages : compte et sauvegarde ---- */
-window.WEBSET = () => `<h2>Mon compte</h2><div class="cf"><p style="margin:0">Connecté avec <b>${esc(auth.currentUser?.email || 'ton compte')}</b>. Ton perso, tes stats et tes parties te suivent sur tous tes appareils.</p><div class="row">${window.Appli ? '' : '<button data-w="save">Télécharger une sauvegarde</button>'}<button data-w="load">Importer une sauvegarde</button><button data-w="out">Se déconnecter</button></div>${APKL.replace('gl2 ga', 'ga2')}<input type="file" id="w-f" accept=".json,application/json" hidden></div>`;
+/* mise à jour de l'appli Android : APKV est la version publiée (écrite par build.py). Avant la 2.2, l'appli ne sait pas télécharger : on donne le lien. */
+const APKV = 32, APKU = 'https://yurei54.github.io/dans-le-mille/dans-le-mille.apk';
+const av_ = () => { try { return window.Appli.version ? window.Appli.version() | 0 : 1 } catch { return 1 } }, old = () => !!window.Appli && av_() < APKV;
+window.MAJ = force => !old() || !force && Date.now() < +ls.get('fl_majx') ? '' : `<div class="cf mj"><b>Nouvelle version de l’appli</b>${av_() > 1 ? '<p>Télécharge-la, puis touche le fichier pour l’installer. Tu ne perds rien.</p>' : `<p>Copie ce lien, ouvre-le dans Chrome et installe le fichier par-dessus. Tu ne perds rien. Les fois d’après, ça se fera d’ici.</p><p class="lk">${APKU}</p>`}<div class="row"><button class="go" data-w="maj">${av_() > 1 ? 'Mettre à jour' : 'Copier le lien'}</button>${force ? '' : '<button data-w="majx">Plus tard</button>'}</div></div>`;
+window.WEBSET = () => `${window.MAJ(1)}<h2>Mon compte</h2><div class="cf"><p style="margin:0">Connecté avec <b>${esc(auth.currentUser?.email || 'ton compte')}</b>. Ton perso, tes stats et tes parties te suivent sur tous tes appareils.</p><div class="row">${window.Appli ? '' : '<button data-w="save">Télécharger une sauvegarde</button>'}<button data-w="load">Importer une sauvegarde</button><button data-w="out">Se déconnecter</button></div>${APKL.replace('gl2 ga', 'ga2')}<input type="file" id="w-f" accept=".json,application/json" hidden></div>`;
 let sure = 0;
 document.addEventListener('click', async e => {
   const b = e.target.closest?.('[data-w]'), F = window.FL; if (!b || !F) return; const w = b.dataset.w;
-  if (w === 'out') { if (Date.now() - sure > 4000) { sure = Date.now(); b.textContent = 'Sûr ? Appuie encore'; return } await auth.signOut() }
+  if (w === 'majx') { ls.set('fl_majx', Date.now() + 1728e5); F.draw() }
+  else if (w === 'maj') {
+    if (av_() > 1) { let k = false; try { k = window.Appli.majour() } catch {} return F.note(k ? 'Le téléchargement s’ouvre dans ton navigateur.' : 'Aucun navigateur trouvé sur ce téléphone.') }
+    let k = false; try { await navigator.clipboard.writeText(APKU); k = true } catch { const i = document.createElement('textarea'); i.value = APKU; document.body.append(i); i.select(); try { k = document.execCommand('copy') } catch {} i.remove() }
+    F.note(k ? 'Lien copié. Colle-le dans Chrome.' : 'Copie impossible : recopie le lien affiché dans Chrome.') }
+  else if (w === 'out') { if (Date.now() - sure > 4000) { sure = Date.now(); b.textContent = 'Sûr ? Appuie encore'; return } await auth.signOut() }
   else if (w === 'load') $('w-f').click();
   else if (w === 'save') { const S = F.S, ph = {}; for (const p of Object.values(S.players)) { const i = p.look?.p; if (i) { try { const d = await fs.doc('photos/' + i).get(); if (d.exists) ph[i] = d.data().d } catch {} } } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'dans-le-mille', me: F.me, players: S.players, matches: S.matches, photos: ph })], { type: 'application/json' })); a.download = 'dans-le-mille-sauvegarde.json'; a.click(); F.note('Sauvegarde téléchargée.') }
 });

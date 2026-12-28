@@ -9,3 +9,4 @@
 - Un nouveau son ou une nouvelle musique doit avoir un nouveau nom de fichier (les anciens restent en mémoire sur les téléphones).
 
 - Annonce des tours : coupée (`COM=false` dans jeu.html) en attendant une bonne voix dans `snd/tours.mp3`, durées dans `TRL`.
+- Nouvelle appli Android : monter `versionCode` dans `dev/apk/AndroidManifest.xml`, construire, copier l'apk à la racine, lancer `build.py`, pousser. Le jeu propose alors la mise à jour à ceux qui ont une version plus ancienne.

@@ -137,6 +137,15 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String ancien() { File f = vieux(); return f.exists() ? lire(f) : ""; }
         @JavascriptInterface public void ancienFini() { vieux().renameTo(new File(getFilesDir(), "ancien-repris.json")); }
+        /** Numero de version, compare par le site a la derniere appli publiee. */
+        @JavascriptInterface public int version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (PackageManager.NameNotFoundException e) { return 0; }
+        }
+        /** Telecharge la derniere appli avec le navigateur du telephone. Adresse fixe : la page ne peut pas en choisir une autre. */
+        @JavascriptInterface public boolean majour() {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(JEU + "dans-le-mille.apk")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; }
+            catch (ActivityNotFoundException e) { return false; }
+        }
         @JavascriptInterface public void reessayer() {
             runOnUiThread(new Runnable() { @Override public void run() { web.loadUrl(JEU); } });
         }
