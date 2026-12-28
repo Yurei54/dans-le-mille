@@ -28,4 +28,6 @@ for m in re.finditer('.{60}Éditeur.{40}',s):print('RESTE',m[0])
 for f in('online.js','sw.js'):shutil.copy(D+f,O)
 # version de l'appli Android publiee, pour proposer la mise a jour dans le jeu
 v=re.search(r'versionCode="(\d+)"',open(D+'apk/AndroidManifest.xml').read())[1];o=open(O+'online.js').read();assert o.count('APKV = 0')==1;open(O+'online.js','w').write(o.replace('APKV = 0','APKV = '+v))
+N=json.load(open(D+'nouveautes.json'));assert [x['id'] for x in N]==list(range(len(N),0,-1)),'nouveautes.json : ids a la suite, le plus recent en premier'
+r('const NEWS=[]/*NEWS*/','const NEWS='+json.dumps(N,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'));shutil.copy(D+'nouveautes.json',O)
 open(O+'index.html','w').write(s)
