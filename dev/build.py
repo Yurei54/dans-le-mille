@@ -30,4 +30,8 @@ for f in('online.js','sw.js'):shutil.copy(D+f,O)
 v=re.search(r'versionCode="(\d+)"',open(D+'apk/AndroidManifest.xml').read())[1];o=open(O+'online.js').read();assert o.count('APKV = 0')==1;open(O+'online.js','w').write(o.replace('APKV = 0','APKV = '+v))
 N=json.load(open(D+'nouveautes.json'));assert [x['id'] for x in N]==list(range(len(N),0,-1)),'nouveautes.json : ids a la suite, le plus recent en premier'
 r('const NEWS=[]/*NEWS*/','const NEWS='+json.dumps(N,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'));shutil.copy(D+'nouveautes.json',O)
+# version : empreinte de la page, pour que les jeux deja ouverts sachent qu'il y a du neuf
+import hashlib
+ver=hashlib.sha1((s+open(O+'online.js').read()+open(O+'sw.js').read()).encode()).hexdigest()[:10]
+r("const VER=''/*VER*/","const VER='"+ver+"'");json.dump({'v':ver},open(O+'version.json','w'))
 open(O+'index.html','w').write(s)

@@ -10,4 +10,4 @@
 
 - Annonce des tours : coupée (`COM=false` dans jeu.html) en attendant une bonne voix dans `snd/tours.mp3`, durées dans `TRL`.
 - Nouvelle appli Android : monter `versionCode` dans `dev/apk/AndroidManifest.xml`, construire, copier l'apk à la racine, lancer `build.py`, pousser. Le jeu propose alors la mise à jour à ceux qui ont une version plus ancienne.
-- **À chaque modification publiée, ajouter une entrée en tête de `dev/nouveautes.json`** (id suivant, date, titre, lignes : `+` nouveau, `~` amélioré, `-` retiré, `!` demande de mettre à jour l'appli Android). C'est ce qui fait clignoter le « i » et prévient les pages restées ouvertes.
+- **Pour une vraie nouveauté, ajouter une entrée en tête de `dev/nouveautes.json`** (id suivant, date, titre, lignes : `+` nouveau, `~` amélioré, `-` retiré, `!` demande de mettre à jour l'appli Android). C'est ce qui fait clignoter le « i ». Facultatif pour les petites retouches : `version.json`, écrit par `build.py`, suffit à prévenir les pages restées ouvertes (rechargement au retour dans le jeu, hors partie).
