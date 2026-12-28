@@ -25,3 +25,12 @@ s=D('fish',Array(60).fill(m3).flat(),1,{ne:0});a(!s.over);a.equal(s.round,61);
 const St=(t,n)=>E.run({id:'x',mode:'defi',stop:1,opt:{legs:1,df:'t180',ne:0},pl:Array(n).fill({}),t});s=St(['T20',M,M],1);a(s.over);a(!s.ev.why);s=St([...m3,'T20',M,M],2);a.equal(s.winner,1);a(St([],1).over);
 a(D('t180',[...m3,'T20','T20','T20'],1,{ne:0}).over);console.log('illimité ok');
 a.equal(D('fish',['T20','T20','B50']).tot[0].aw.fish,1);s=G('bmaster',{nt:8},['B50','B50','B50']);a.equal(s.tot[0].df.hole,1);
+// Colosse
+const K=(pv,t,o={},n=1)=>E.run({id:'x',mode:'defi',opt:{legs:1,df:'col',ne:10,pv,...o},pl:Array(n).fill({}),t});
+s=K(501,['N180','N180','N140']);a(!s.over);a.equal(s.P[0].left,1);s=K(501,['N180','N180','N140','S20']);a(s.over);a.match(s.ev.why,/vaincu/);a.equal(s.tot[0].df.c501,1);a.equal(s.tot[0].df.col,1);a.equal(s.P[0].left,0);
+s=K(501,Array(30).fill('S1'));a(s.over);a(!s.ev.why);a.equal(s.P[0].left,471);
+s=K(901,['N180','N180','N180','N180','N141','S20','S20']);a(!s.over||s.ev.why);s=K(901,['N180','N180','N180','N180','N141','S20','S20'],{co:'d'});a(!s.over);a.equal(s.P[0].left,40);a.equal(s.cur,0);a.equal(s.visit.length,0);
+s=K(901,['N180','N180','N180','N180','N141','D20'],{co:'d'});a(s.over);a.equal(s.tot[0].df.c901d,1);a.equal(s.tot[0].df.c901,1);
+s=K(701,Array(10).fill(['N60','N45']).flat(),{},2);a(s.over);a.equal(s.winner,0);a(!s.ev.why);
+s=K(501,Array(20).fill('N45'),{},2);a(!s.over);a.equal(s.round,11);
+for(let g=0;g<40;g++){const m={id:'k'+g,mode:'defi',opt:{legs:1,df:'col',ne:10,pv:[501,701,901][g%3],co:g%2?'d':'l'},pl:[{},{}],t:[]};let q=E.run(m),i=0;while(!q.over&&i++<900){m.t.push(E.botThrow(m,q,1+g%7).t);q=E.run(m)}a(q.over)}console.log('colosse ok');
