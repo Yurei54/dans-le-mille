@@ -20,3 +20,8 @@ s=G('x01',{start:301,out:'d',in:'s'},['N131','T20','T20','B50']);a(s.over);a.equ
 s=D('hole',['B50','B50','B50']);a(s.over);a.equal(s.tot[0].df.hole,1);a(!D('hole',['B50','B25','B50']).over);
 let mx=0;for(let lv=1;lv<8;lv++)for(let g=0;g<120;g++){const cl=g%3===0,m={id:'d'+g+lv,mode:cl?'clock':'defi',opt:cl?{legs:1,jp:g%2,b2:g%4>1?1:0}:{legs:1,ne:10,df:['fish','t180','hole','sh20'][g%4]},pl:[{},{}],t:[]};let s=E.run(m),i=0;while(!s.over&&i++<1500){m.t.push(E.botThrow(m,s,lv).t);s=E.run(m)}a(s.over,m.mode+lv);mx=Math.max(mx,m.t.length)}
 console.log('horloge et défis ok, max flèches',mx);
+// illimité et arrêt
+s=D('fish',Array(60).fill(m3).flat(),1,{ne:0});a(!s.over);a.equal(s.round,61);
+const St=(t,n)=>E.run({id:'x',mode:'defi',stop:1,opt:{legs:1,df:'t180',ne:0},pl:Array(n).fill({}),t});s=St(['T20',M,M],1);a(s.over);a(!s.ev.why);s=St([...m3,'T20',M,M],2);a.equal(s.winner,1);a(St([],1).over);
+a(D('t180',[...m3,'T20','T20','T20'],1,{ne:0}).over);console.log('illimité ok');
+a.equal(D('fish',['T20','T20','B50']).tot[0].aw.fish,1);s=G('bmaster',{nt:8},['B50','B50','B50']);a.equal(s.tot[0].df.hole,1);
