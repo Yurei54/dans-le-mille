@@ -44,3 +44,10 @@ s=X(rp(['N45','N41'],10));a(s.over);a.equal(s.winner,0);a(!s.ev.why);s=X(rp(['N4
 s=X(['N60','N180','N60','N180','N60','N141'],3);a(!s.over);
 s=K(501,['N180','N60','N180','N60','N141'],{},2);a(s.over); // anciennes parties : inchangé
 for(let g=0;g<40;g++){const m={id:'c'+g,mode:'defi',opt:{legs:1,df:'col',ne:10,cx:1,pv:501,co:'l'},pl:[{},{},{}].slice(0,2+g%2),t:[]};let q=E.run(m),i=0;while(!q.over&&i++<900){m.t.push(E.botThrow(m,q,3+g%5).t);q=E.run(m)}a(q.over)}console.log('colosse à plusieurs ok');
+// horloge en doubles, en triples
+const LV=(lv,t,n=1)=>G('clock',{lv},t,n),dd=Array.from({length:20},(_,i)=>'D'+(i+1)),tt=dd.map(x=>'T'+x.slice(1));
+s=LV('d',['S1','T1','D1']);a.equal(s.P[0].pos,2);a.equal(s.P[0].pts,1);s=LV('d',dd);a(!s.over);a(!LV('d',[...dd,'B25']).over);s=LV('d',[...dd,'B50']);a(s.over);a.match(s.ev.why,/bouclé/);
+s=LV('t',['D1','T1']);a.equal(s.P[0].pts,1);s=LV('t',tt);a(s.over);a.match(s.ev.why,/bouclé/);
+s=LV('d',['D1',...Array(73).fill(M)]);a(!s.over);s=LV('d',['D1',...Array(74).fill(M)]);a(s.over);a(!s.ev.why);a.equal(s.tot[0].v,25);
+s=LV('t',[M,M,M,'T1',M,M,...Array(144).fill(M)],2);a(s.over);a.equal(s.winner,1);s=LV('t',Array(150).fill(M),2);a(!s.over);a.equal(s.round,26);
+for(let g=0;g<60;g++){const m={id:'v'+g,mode:'clock',opt:{legs:1,lv:g%2?'d':'t'},pl:[{},{}],t:[]};let q=E.run(m),i=0;while(!q.over&&i++<2000){m.t.push(E.botThrow(m,q,1+g%7).t);q=E.run(m)}a(q.over)}console.log('horloge doubles et triples ok');
