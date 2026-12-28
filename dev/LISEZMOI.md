@@ -8,4 +8,4 @@
 - `dev/apk` : l'appli Android. Elle charge le jeu depuis internet, il ne faut la refaire que pour l'icône, le nom ou une autorisation. La clé de signature n'est pas dans ce dépôt : sans elle, on ne peut pas mettre à jour l'appli installée.
 - Un nouveau son ou une nouvelle musique doit avoir un nouveau nom de fichier (les anciens restent en mémoire sur les téléphones).
 
-- `snd/tours.mp3` : le commentateur (tours 1 à 40, mort subite). Fabriqué par `dev/commentateur/` avec la voix de synthèse Piper « tom » (fr_FR), puis hauteur, écho de salle et public ajoutés. Les durées sont dans `TRL` (jeu.html).
+- Annonce des tours : coupée (`COM=false` dans jeu.html) en attendant une bonne voix dans `snd/tours.mp3`, durées dans `TRL`.
