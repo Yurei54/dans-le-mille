@@ -1,5 +1,5 @@
 /* Toujours la dernière version quand il y a du réseau, la dernière connue sinon. */
-const C = 'dlm-1', BIG = /\.(mp3|woff2)$/, NEUF = /(\/|index\.html|online\.js|\.json)$/; /* NEUF : adresse unique a chaque fois, sinon GitHub sert l'ancienne version pendant 10 minutes */
+const C = 'dlm-1', BIG = /\.(mp3|mp4|woff2)$/, NEUF = /(\/|index\.html|online\.js|\.json)$/; /* NEUF : adresse unique a chaque fois, sinon GitHub sert l'ancienne version pendant 10 minutes */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== C) await caches.delete(k); await self.clients.claim() })()));
 self.addEventListener('fetch', e => {
