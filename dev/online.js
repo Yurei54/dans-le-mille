@@ -70,14 +70,20 @@ const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:1
 function makeRoom() {
   const sid = Math.random().toString(36).slice(2, 10), hs = [], T0 = Date.now(); let peers = [], my = null, hb = null, call = null;
   const doc = () => fs.doc('presence/' + uid), say = () => { hs.forEach(h => h({ peers })); call?.sync() };
-  let raw = []; const calc = () => { const now = Date.now(); peers = raw.filter(x => x.id === uid ? !!my : x.d.at && now - x.d.at.toMillis() < 150000).map(x => ({ peer: x.id + '~' + x.d.sid, by: x.id, isMe: x.id === uid, presence: { voc: x.d.voc, dec: true } })); say() };
-  isReady.then(() => { fs.collection('presence').limit(100).onSnapshot(s => { raw = s.docs.map(d => ({ id: d.id, d: d.data({ serverTimestamps: 'estimate' }) })); calc() }, () => {}); setInterval(calc, 30000) });
-  addEventListener('pagehide', () => { if (my) doc().delete().catch(() => {}) });
+  /* qui est en ligne : meme fiche que le vocal, avec voc = v-on (jeu ouvert) ou v-off (jeu quitte). Un signe de vie toutes les 2 minutes. */
+  const EN = new Map(); let ens = '';
+  const enl = now => { EN.clear(); for (const x of raw) if (x.d.at) { const t = x.d.at.toMillis(); EN.set(x.id, { at: t, on: x.d.voc !== 'v-off' && now - t < 270000 }) } const s = [...EN].map(([k, v]) => k + v.on).sort().join(); if (s !== ens) { ens = s; window.ENLCH?.() } };
+  window.ENL = id => EN.get(id);
+  const beat = () => { if (my) return Promise.resolve(); const o = raw.find(x => x.id === uid)?.d; if (o && o.sid !== sid && !/^v-(on|off)$/.test(o.voc || 'v-on') && o.at && Date.now() - o.at.toMillis() < 150000) return Promise.resolve(); /* en vocal sur un autre appareil : on n'y touche pas */
+    return doc().set({ sid, voc: document.hidden ? 'v-off' : 'v-on', at: TS() }).catch(() => {}) };
+  let raw = []; const calc = () => { const now = Date.now(); enl(now); peers = raw.filter(x => /^v-(on|off)$/.test(x.d.voc || 'v-on') ? false : x.id === uid ? !!my : x.d.at && now - x.d.at.toMillis() < 150000).map(x => ({ peer: x.id + '~' + x.d.sid, by: x.id, isMe: x.id === uid, presence: { voc: x.d.voc, dec: true } })); say() };
+  isReady.then(() => { fs.collection('presence').limit(100).onSnapshot(s => { raw = s.docs.map(d => ({ id: d.id, d: d.data({ serverTimestamps: 'estimate' }) })); calc() }, () => {}); setInterval(calc, 30000); setTimeout(beat, 1500); setInterval(() => { if (!document.hidden) beat() }, 120000); document.addEventListener('visibilitychange', beat) });
+  addEventListener('pagehide', () => { if (my) doc().set({ sid, voc: 'v-off', at: TS() }).catch(() => {}) });
   return {
     rtc: true, peers: () => peers, onPeers: h => { hs.push(h) },
     async presence(p) {
       clearInterval(hb); my = p.voc || null;
-      if (!my) return doc().delete();
+      if (!my) return beat();
       const w = () => doc().set({ sid, voc: my, at: TS() }); hb = setInterval(() => w().catch(() => {}), 50000); await w();
     },
     async join(name, o) {
