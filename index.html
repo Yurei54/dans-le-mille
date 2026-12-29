@@ -219,7 +219,7 @@ const AW={ /* clé: [nom, sous-titre, définition] ; l'ordre = priorité d'anima
  fish:['Big Fish','Fermeture à 170','Finir sur 170 : T20, T20, Bull. La plus haute fermeture en sortie double.'],
  black:['Black Hat','Trois bulls centre','Trois flèches dans le bull intérieur, aussi appelé Three in the Black.'],
  hat:['Hat Trick','Trois flèches dans le bull','Le coup du chapeau : trois flèches dans le bull, intérieur ou extérieur.'],
- horse:['White Horse','Trois triples vierges','Au Cricket : trois triples différents, sur des numéros où tu n’avais encore aucune marque.'],
+ horse:['Nine Marks','Trois triples vierges','Au Cricket : trois triples différents, sur des numéros où tu n’avais encore aucune marque.'],
  bed:['Three in a Bed','Trois au même lit','Trois flèches dans le même triple.'],
  shang:['Shanghai','Simple, double, triple','Le simple, le double et le triple du même numéro dans une volée.'],
  high:['High Ton','151 et plus','Une volée de 151 à 180 points.'],
@@ -227,7 +227,7 @@ const AW={ /* clé: [nom, sous-titre, définition] ; l'ordre = priorité d'anima
  ton_out:['Ton-plus','Fermeture à 100 et plus','Finir une manche avec 100 points ou plus dans la volée.'],
  mad:['Madhouse','Sorti sur double 1','Finir sur le double 1, la case qui rend fou.'],
  nails:['Bucket of Nails','Trois fois le 1','Trois flèches dans le 1 : la honte, version officielle.'],
- zero:['Cheval blanc','Trois flèches à côté','Trois flèches ratées dans la même volée, zéro point. En 301 à 1501 et Score max.'],
+ zero:['White Horse','Trois flèches à côté','Trois flèches ratées dans la même volée, zéro point. En 301 à 1501 et Score max.'],
  bb:['Bed & Breakfast','26, le petit-déj','20, 5 et 1 dans la volée : 26 points, le classique du triple 20 raté.']};
 /* défis (l : difficulté ; old : retiré de la page, gardé pour relire les vieilles parties) : la volée à réussir ; fish se tire dans l'ordre (le bull ferme) */
 const DF={sh20:{n:'Shanghai du 20',l:2,q:['S20','D20','T20'],c:'#ff8a3d',d:'Le simple, le double et le triple 20 dans la même volée, dans l’ordre que tu veux.'},t180:{n:'Le 180',l:3,q:['T20','T20','T20'],c:'#ffc928',d:'Trois triple 20 dans la même volée. Le maximum.'},fish:{n:'Big Fish',l:4,q:['T20','T20','B50'],c:'#ff4a3d',d:'Triple 20, triple 20, puis double bull pour finir. La plus haute fermeture qui existe.'},hole:{n:'Black Hat',l:5,q:['B50','B50','B50'],c:'#b57bff',d:'Trois double bull dans la même volée : 3 × 50. Le trou noir.'},col:{n:'Colosse X',l:5,q:[],c:'#ff5a2a',d:'Le Colosse a une énorme barre de vie. Chaque point que tu marques lui en enlève. Tu as 10 tours pour le mettre à zéro.'},c150:{old:1,n:'Le 150',l:3,q:[],c:'#ff8a3d',d:'Une volée de 150 points ou plus.'}};
@@ -645,7 +645,7 @@ const NT={'+':['Nouveau','n'],'~':['Amélioré','a'],'-':['Retiré','r'],'!':['A
 function news(){const r=V.nr??nwR();return `<div class="row">${B('home','','Retour','lnk')}</div><h1>Quoi de neuf</h1>${window.MAJ?.(1)?`<div style="height:14px"></div>${MAJ(1)}`:''}${upd?`<div class="cf mj" style="margin-top:14px"><b>Nouvelle version en ligne</b><p>Recharge le jeu pour en profiter. Tu ne perds rien.</p>${B('rel','','Recharger','go')}</div>`:''}${ANW?`<div style="height:14px"></div>${anP()}`:''}<div class="nl">${NEWS.map(x=>`<section class="cf${x.id>r?' nw':''}"><div class="row sp" style="flex-wrap:nowrap"><h2>${esc(x.t)}</h2><small>${new Date(x.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</small></div><ul>${x.l.map(q=>{const t=NT[q[0]];return `<li${x.id>r?' class="nv"':''}>${x.id>r?'<span class="dot" role="img" aria-label="Pas encore lu"></span>':''}${t?`<b class="${t[1]}">${t[0]}</b>`:''}<span>${esc(q.slice(1))}</span></li>`}).join('')}</ul></section>`).join('')}</div>`}
 /* une version plus récente est-elle en ligne ? version.json (écrit par build.py) change à chaque mise en ligne.
    Au retour dans le jeu, on recharge tout seul ; sinon une carte propose de recharger. Jamais en pleine partie. */
-const VER='2fdde8e579';let updT=0;async function updC(back){if(document.hidden||!window.WEB||!VER||Date.now()-updT<2e4)return;updT=Date.now();try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(!v||v===VER)return;
+const VER='43a49e06fb';let updT=0;async function updC(back){if(document.hidden||!window.WEB||!VER||Date.now()-updT<2e4)return;updT=Date.now();try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(!v||v===VER)return;
  const o=LS.get('rlv',null),calm=()=>!['game','edit','new'].includes(V.v)&&!vc&&!fx.className;if(back===true&&calm()&&!(o&&o.v===v&&Date.now()-o.t<6e5)){LS.set('rlv',{v,t:Date.now()});wrM();return location.reload()}
  if(!upd){upd=true;if(!['edit','game','new'].includes(V.v))draw()}}catch{}}
 setInterval(updC,18e4);document.addEventListener('visibilitychange',()=>updC(true));
