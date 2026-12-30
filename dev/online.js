@@ -68,7 +68,7 @@ const assets = {
 /* ---- salon vocal : appel direct entre téléphones (WebRTC), rendez-vous par la base ---- */
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
 function makeRoom() {
-  const sid = Math.random().toString(36).slice(2, 10), hs = [], T0 = Date.now(); let peers = [], my = null, hb = null, call = null;
+  let sid = Math.random().toString(36).slice(2, 10); const hs = [], T0 = Date.now(); let peers = [], my = null, hb = null, call = null;
   const doc = () => fs.doc('presence/' + uid), say = () => { hs.forEach(h => h({ peers })); call?.sync() };
   /* qui est en ligne : meme fiche que le vocal, avec voc = v-on (jeu ouvert) ou v-off (jeu quitte). Un signe de vie toutes les 2 minutes. */
   const EN = new Map(); let ens = '';
@@ -91,10 +91,12 @@ function makeRoom() {
       const kill = k => { const c = pc[k]; if (!c) return; delete pc[k]; c.onconnectionstatechange = null; c.close(); c.au?.pause(); if (c.au) c.au.srcObject = null };
       const send = (to, k, d, ref) => sig.add({ from: uid, to, room: name, sid, tsid: ref, k, d, at: Date.now() });
       const gathered = c => new Promise(r => { if (c.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 3500); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') { clearTimeout(t); r() } }) });
+      /* la voix passe avant le reste et prend peu de place : moins de bouchons sur une petite connexion */
+      const tune = c => { for (const s of c.getSenders()) if (s.track) try { const p = s.getParameters(); if (p.encodings?.[0]) { Object.assign(p.encodings[0], { maxBitrate: 32000, priority: 'high', networkPriority: 'high' }); s.setParameters(p).catch(() => {}) } } catch {} };
       const make = (by, ps) => {
         const key = by; kill(key); const c = pc[key] = new RTCPeerConnection({ iceServers: ICE }); c.ps = ps; c.by = by;
         c.ontrack = e => { const a = c.au = new Audio(); a.autoplay = true; a.srcObject = e.streams[0] || new MediaStream([e.track]); a.volume = Math.max(0, Math.min(1, o.vol())); a.play().catch(() => {}); c.rx = e.receiver };
-        c.onconnectionstatechange = () => { if (off || pc[key] !== c) return; if (c.connectionState === 'connected') tries[key] = 0; if (c.connectionState === 'failed') { kill(key); tries[key] = (tries[key] || 0) + 1; if (tries[key] === 3) o.fail?.(by); if (tries[key] < 6) setTimeout(() => call?.sync(), 1500 * tries[key]) } };
+        c.onconnectionstatechange = () => { if (off || pc[key] !== c) return; if (c.connectionState === 'connected') { tries[key] = 0; tune(c) } if (c.connectionState === 'disconnected') setTimeout(() => { if (pc[key] === c && c.connectionState === 'disconnected') { kill(key); call?.sync() } }, 5000); if (c.connectionState === 'failed') { kill(key); tries[key] = (tries[key] || 0) + 1; if (tries[key] === 3) o.fail?.(by); if (tries[key] < 6) setTimeout(() => call?.sync(), 1500 * tries[key]) } };
         return c };
       const offer = async (by, ps) => { const c = make(by, ps); try { if (o.mic) o.mic.getAudioTracks().forEach(t => c.addTrack(t, o.mic)); else c.addTransceiver('audio', { direction: 'recvonly' }); await c.setLocalDescription(await c.createOffer()); await gathered(c); if (pc[by] === c) { await send(by, 'offer', c.localDescription.sdp, ps); setTimeout(() => { if (pc[by] === c && c.signalingState === 'have-local-offer') { kill(by); call?.sync() } }, 15000) } } catch { if (pc[by] === c) kill(by) } };
       const got = async m => {
@@ -103,8 +105,17 @@ function makeRoom() {
         else if (m.k === 'answer') { const c = pc[m.from]; if (c && c.ps === m.sid && c.signalingState === 'have-local-offer') await c.setRemoteDescription({ type: 'answer', sdp: m.d }).catch(() => kill(m.from)) } };
       un = sig.where('to', '==', uid).onSnapshot(s => s.docChanges().forEach(ch => { if (ch.type !== 'added') return; const m = ch.doc.data(); ch.doc.ref.delete().catch(() => {}); if (m.at > T0 - 60000) got(m) }), () => {});
       const talk = setInterval(() => { for (const k in pc) { const c = pc[k], l = c.rx?.getSynchronizationSources?.()[0]?.audioLevel; if (l > .02) o.talk?.(k + '~' + c.ps); if (c.au) c.au.volume = Math.max(0, Math.min(1, o.vol())) } }, 250);
+      /* apres un gros accroc du reseau, le navigateur garde jusqu'a 3 s de son en reserve et la rend tres lentement.
+         On mesure cette reserve toutes les 2 s ; si elle reste haute, on refait la liaison (coupure d'environ une seconde). */
+      let last = Date.now(), gap = 12000, bad = 0, ren = false;
+      const renew = async () => { if (ren || off) return; ren = true; last = Date.now(); gap = Math.min(gap * 2, 120000); bad = 0; try { sid = Math.random().toString(36).slice(2, 10); for (const k in pc) kill(k); await doc().set({ sid, voc: my, at: TS() }); for (const k in tries) delete tries[k]; call?.sync() } catch {} ren = false };
+      const lagT = setInterval(async () => { let mx = 0; for (const k in pc) { const c = pc[k]; if (c.connectionState !== 'connected' || !c.rx) continue; try { let jb = null, rtt = 0; (await c.getStats()).forEach(s => {
+          if (s.type === 'inbound-rtp' && s.kind === 'audio' && s.jitterBufferEmittedCount) { const n = s.jitterBufferEmittedCount - (c.jn || 0); if (c.jn && n > 0) jb = (s.jitterBufferDelay - c.jd) / n; c.jd = s.jitterBufferDelay; c.jn = s.jitterBufferEmittedCount }
+          if (s.type === 'candidate-pair' && s.nominated && s.currentRoundTripTime) rtt = s.currentRoundTripTime });
+          if (jb !== null && pc[k] === c) { mx = Math.max(mx, jb); o.lag?.(k, Math.round((jb + rtt / 2 + .06) * 1000)) } } catch {} }
+        bad = mx > .6 ? bad + 1 : 0; if (bad >= 2 && Date.now() - last > gap) renew(); if (Date.now() - last > 300000) gap = 12000 }, 2000);
       call = { sync() { if (off) return; const now = peers.filter(p => !p.isMe && p.presence.voc === name), ids = Object.fromEntries(now.map(p => [p.by, p.peer.split('~')[1]])); for (const k in pc) if (ids[k] !== pc[k].ps) kill(k); if (my === name) for (const k in ids) if (!pc[k] && uid < k && (tries[k] || 0) < 6) offer(k, ids[k]) } };
-      return { rtc: true, name, states: () => Object.values(pc).map(c => c.connectionState), on() {}, emit: async () => {}, async leave() { off = true; un?.(); clearInterval(talk); for (const k in pc) kill(k); call = null } };
+      return { rtc: true, name, states: () => Object.values(pc).map(c => c.connectionState), pcs: () => Object.values(pc), on() {}, emit: async () => {}, async leave() { off = true; un?.(); clearInterval(talk); clearInterval(lagT); for (const k in pc) kill(k); call = null } };
     }
   };
 }

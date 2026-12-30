@@ -19,7 +19,7 @@ r("Pour parler, ouvre le jeu dans Chrome et autorise le micro.","Pour parler, au
 i=s.index("Invite chaque joueur par e-mail, en Éditeur");j=s.index("</p>",i);s=s[:i]+"Envoie le lien du jeu à tes potes, avec le code d’invitation. Chacun crée son compte et son perso, et il apparaît ici."+s[j:]
 r("<h2>Connexion</h2><p>${NET[net]}</p>","${WEBSET()}<h2>Connexion</h2><p>${NET[net]}</p>")
 # vocal : appel direct
-r("const room=await rm.join(n);vc={n,room,","const room=await rm.join(n,{mic,vol:()=>vol.c/100,talk:k=>{const e=[...document.querySelectorAll('#voc b')].find(b=>b.dataset.p===k);if(e){e.className='tk';clearTimeout(e.h);e.h=setTimeout(()=>e.className='',450)}},fail:()=>note('La liaison vocale ne passe pas sur ce réseau. Essayez en Wi-Fi.')});vc={n,room,")
+r("const room=await rm.join(n);vc={n,room,","const room=await rm.join(n,{mic,vol:()=>vol.c/100,talk:k=>{const e=[...document.querySelectorAll('#voc b')].find(b=>b.dataset.p===k);if(e){e.className='tk';clearTimeout(e.h);e.h=setTimeout(()=>e.className='',450)}},lag:(k,ms)=>{if(!vc)return;(vc.lag??={})[k]=ms;vocL()},fail:()=>note('La liaison vocale ne passe pas sur ce réseau. Essayez en Wi-Fi.')});vc={n,room,")
 r("if(mic)await vcTx(vc);","")
 r("{V=d.V;","{V=d.V;")
 r("const boot=d=>{","window.FL={get S(){return S},get me(){return me},save,okM,note,draw:()=>draw()};\nconst boot=d=>{")
