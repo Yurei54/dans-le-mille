@@ -269,6 +269,8 @@ const AW={ /* clé: [nom, sous-titre, définition] ; l'ordre = priorité d'anima
  zero:['No Score','Trois flèches à côté','Trois flèches ratées dans la même volée, zéro point. En 301 à 1501 et Score max.'],
  bb:['Bed & Breakfast','26, le petit-déj','20, 5 et 1 dans la volée : 26 points, le classique du triple 20 raté.']};
 /* défis (l : difficulté ; old : retiré de la page, gardé pour relire les vieilles parties) : la volée à réussir ; fish se tire dans l'ordre (le bull ferme) */
+/* figures, de la plus rare a la plus courante */
+const RAR=['nine','fish','t180','black','horse','hat','shang','bed','ton_out','mad','nails','high','low','zero','bb'];
 const DF={sh20:{n:'Shanghai du 20',l:2,q:['S20','D20','T20'],c:'#ff8a3d',d:'Le simple, le double et le triple 20 dans la même volée, dans l’ordre que tu veux.'},t180:{n:'Le 180',l:3,q:['T20','T20','T20'],c:'#ffc928',d:'Trois triple 20 dans la même volée. Le maximum.'},fish:{n:'Big Fish',l:4,q:['T20','T20','B50'],c:'#ff4a3d',d:'Triple 20, triple 20, puis double bull pour finir. La plus haute fermeture qui existe.'},hole:{n:'Black Hat',l:5,q:['B50','B50','B50'],c:'#b57bff',d:'Trois double bull dans la même volée : 3 × 50. Le trou noir.'},col:{n:'Colosse X',l:5,q:[],c:'#ff5a2a',d:'Le Colosse a une énorme barre de vie. Chaque point que tu marques lui en enlève. Tu as 10 tours pour le mettre à zéro.'},c150:{old:1,n:'Le 150',l:3,q:[],c:'#ff8a3d',d:'Une volée de 150 points ou plus.'}};
 const dfHit=(k,d)=>k==='c150'?1:k==='sh20'?+(DF.sh20.q.includes(d[d.length-1])&&d.indexOf(d[d.length-1])===d.length-1):+(DF[k].q[d.length-1]===d[d.length-1]),dfOk=(k,d,pt)=>k==='c150'?pt>=150:d.length===3&&d.reduce((a,_,i)=>a+dfHit(k,d.slice(0,i+1)),0)===3;
 const parse=t=>t==='M'?[0,0]:t[0]==='B'?(t==='B50'?[2,25]:[1,25]):[{S:1,D:2,T:3}[t[0]],+t.slice(1)];
@@ -294,7 +296,7 @@ function run(m){
   if(ton&&!pt&&(d[0]==='N0'||d.length===3&&d.every(x=>x==='M')))A.push('zero');
   if(ton&&!bulls){if(pt>150&&pt<180)A.push('high');else if(pt>=100&&pt<=150)A.push('low');if(pt===26&&(d[0][0]==='N'||['S1','S20','S5'].every(x=>d.includes(x))))A.push('bb')}
   if(won&&k==='x01'){const st=o.start||501;T.hi=Math.max(T.hi,s.back.left);T.bl[st]=Math.min(T.bl[st]||1e9,q.ld);if(st===501&&q.ld===9)A.push('nine');if(s.back.left===170)A.push('fish');if(s.back.left>=100)A.push('ton_out');if(d[d.length-1]==='D1')A.push('mad')}
-  A.forEach(x=>T.aw[x]=(T.aw[x]||0)+1);s.aw=Object.keys(AW).filter(x=>A.includes(x)&&!(x==='bed'&&A.includes('t180')));/* 180 : une seule animation, le Three in a Bed compte quand meme dans les stats */s.awp=p;s.ev={k:'v',p,pts:pt,mk:s.vmk}};
+  A.forEach(x=>T.aw[x]=(T.aw[x]||0)+1);s.aw=RAR.filter(x=>A.includes(x)).slice(0,1);/* une seule animation par volee, la plus rare ; les autres comptent quand meme dans les stats */s.awp=p;s.ev={k:'v',p,pts:pt,mk:s.vmk}};
  init();
  for(const t of m.t){
   if(s.over)break;const p=s.cur,q=s.P[p],whole=t[0]==='N';let bust=false,won=null,wp=p,endv=false,v=whole?+t.slice(1):val(t);const[mu,nu]=whole?[0,0]:parse(t);

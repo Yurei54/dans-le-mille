@@ -22,9 +22,10 @@ a.equal(aw('x01',q,['T20','S20','S20']),'low');a.equal(aw('x01',q,['T20','T20','
 a.equal(aw('x01',q,['T20','T20','T20']),'t180');a.equal(aw('x01',q,['B25','B50','B25']),'hat');a.equal(aw('x01',q,['B50','B50','B50']),'black');a.equal(aw('x01',{...q,bull:'50'},['B25','B25','B50']),'hat');
 a.equal(aw('x01',q,['S20','S1','S5']),'bb');a.equal(aw('x01',q,['S1','S1','S1']),'nails');a.equal(aw('x01',q,['S7','T7','D7']),'shang');
 a.equal(aw('cricket',{},['T20','T19','T18']),'horse');a.equal(aw('cricket',{},['S20','M','M','M','M','M','T20','T19','T18']),'');
-let n=X('x01',q,['N180','N0','N180','N0','T20','T19','D12']);a.equal(n.aw.join(),'nine,low,ton_out');a.equal(n.tot[0].bl[501],9);a.equal(n.tot[0].hi,141);a.equal(n.tot[0].f9p,501);a.equal(n.wonLeg,1);
+let n=X('x01',q,['N180','N0','N180','N0','T20','T19','D12']);a.equal(n.aw.join(),'nine');a.equal(n.tot[0].bl[501],9);a.equal(n.tot[0].hi,141);a.equal(n.tot[0].f9p,501);a.equal(n.wonLeg,1);
 n=X('x01',{...q,start:101},['N99','N0','D1']);a.equal(n.aw.join(),'mad');
-n=X('x01',{...q,start:301},['N131','N0','T20','T20','B50']);a.equal(n.aw.join(),'fish,high,ton_out');
+n=X('x01',{...q,start:301},['N131','N0','T20','T20','B50']);a.equal(n.aw.join(),'fish');
+a.equal(aw('x01',q,['T19','T19','T19']),'bed');a.equal(aw('x01',q,['T12','T12','T12']),'bed');a.equal(aw('x01',q,['T20','S20','D20']),'shang');n=X('x01',{...q,start:301},['N140','N0','T20','T17','B50']);a.equal(n.aw.join(),'ton_out');a.equal(n.tot[0].aw.high,1);n=X('x01',q,['T20','T20','T20']);a.equal(n.tot[0].aw.bed,1);
 a.deepEqual(E.code('t20 s5, d1').out,['T20','S5','D1']);a.deepEqual(E.code('T20S5D1').out,['T20','S5','D1']);a.deepEqual(E.code('20 25 50').out,['S20','B25','B50']);a.deepEqual(E.code('0 bull d25').out,['M','B50','B50']);a(E.code('t25').err);a(E.code('s21').err);a(E.code('hello').err);
 console.log('awards ok');
 const K=(o,t,n=3)=>E.run({mode:'killer',opt:{lives:3,num:[5,9,12],...o},t,pl:Array(n).fill({})});
