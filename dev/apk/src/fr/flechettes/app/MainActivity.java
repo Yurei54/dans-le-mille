@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         /* tablette : l'ecran suit la rotation ; telephone : toujours droit */
-        if (getResources().getConfiguration().smallestScreenWidthDp >= 580) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+        if (getResources().getConfiguration().smallestScreenWidthDp >= 500) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
         pref = getSharedPreferences("jeu", MODE_PRIVATE);
         web = new WebView(this);
         web.setBackgroundColor(0xFF070C18);
