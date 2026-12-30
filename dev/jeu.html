@@ -509,7 +509,7 @@ const AWK=[...Object.keys(AW),'killer','out','bust','win','lose'],AN=k=>AW[k]?.[
  AD={low:'canon',high:'tonnerre',t180:'foule',nine:'victoire',fish:'goutte',black:'gong',hat:'fanfare',horse:'galop',zero:'galop',bed:'ressort',shang:'gong',ton_out:'fanfare',mad:'sirene',nails:'trombone',bb:'trombone',killer:'coeur',out:'verre',bust:'trombone',win:'victoire',lose:'defaite'};
 /* themes d'animations : chacun est complet et verrouille (images et sons). Seul « perso » melange, figure par figure.
    p.fx.t = theme choisi, p.fx.c = {figure: theme ou 'off'} pour perso. Un theme sans 4e valeur est affiche « bientot ». */
-const THM={volcan:['Volcan','Roche, lave et éclairs','volcan.webp',1],neon:['Néon','Bientôt','neon.webp'],cartoon:['Cartoon','Bientôt'],arcade:['Arcade','Bientôt'],pub:['Pub anglais','Bientôt'],perso:['Personnalisé','Tu mélanges tout comme tu veux','',1]},
+const THM={volcan:['Principal','Roche, lave et éclairs','volcan.webp',1],neon:['Néon','Bientôt','neon.webp'],cartoon:['Cartoon','Bientôt'],arcade:['Arcade','Bientôt'],pub:['Pub anglais','Bientôt'],perso:['Personnalisé','Tu mélanges tout comme tu veux','',1]},
  thmOk=k=>Object.hasOwn(THM,k)&&!!THM[k][3],
  thmOf=p=>thmOk(p?.fx?.t)?p.fx.t:Object.keys(p?.snd||{}).some(k=>k.startsWith('a_'))?'perso':'volcan', /* sons deja changes un par un : on ne les perd pas */
  thmK=(p,k)=>{const t=thmOf(p),c=p?.fx?.c?.[k];return t!=='perso'?t:c==='off'?'off':thmOk(c)&&c!=='perso'?c:'volcan'};
