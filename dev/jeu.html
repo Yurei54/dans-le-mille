@@ -294,7 +294,7 @@ function run(m){
   if(ton&&!pt&&(d[0]==='N0'||d.length===3&&d.every(x=>x==='M')))A.push('zero');
   if(ton&&!bulls){if(pt>150&&pt<180)A.push('high');else if(pt>=100&&pt<=150)A.push('low');if(pt===26&&(d[0][0]==='N'||['S1','S20','S5'].every(x=>d.includes(x))))A.push('bb')}
   if(won&&k==='x01'){const st=o.start||501;T.hi=Math.max(T.hi,s.back.left);T.bl[st]=Math.min(T.bl[st]||1e9,q.ld);if(st===501&&q.ld===9)A.push('nine');if(s.back.left===170)A.push('fish');if(s.back.left>=100)A.push('ton_out');if(d[d.length-1]==='D1')A.push('mad')}
-  A.forEach(x=>T.aw[x]=(T.aw[x]||0)+1);s.aw=Object.keys(AW).filter(x=>A.includes(x));s.awp=p;s.ev={k:'v',p,pts:pt,mk:s.vmk}};
+  A.forEach(x=>T.aw[x]=(T.aw[x]||0)+1);s.aw=Object.keys(AW).filter(x=>A.includes(x)&&!(x==='bed'&&A.includes('t180')));/* 180 : une seule animation, le Three in a Bed compte quand meme dans les stats */s.awp=p;s.ev={k:'v',p,pts:pt,mk:s.vmk}};
  init();
  for(const t of m.t){
   if(s.over)break;const p=s.cur,q=s.P[p],whole=t[0]==='N';let bust=false,won=null,wp=p,endv=false,v=whole?+t.slice(1):val(t);const[mu,nu]=whole?[0,0]:parse(t);
