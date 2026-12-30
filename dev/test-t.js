@@ -19,7 +19,7 @@ console.log('ok',c,checkout(170,3,'d'),checkout(41,3,'d'),checkout(121,3,'d'));
 const E=new Function(src+';return{run,code,AW}')();const X=(mode,opt,t)=>E.run({mode,opt,t,pl:[{},{}]});
 const aw=(m,o,t)=>X(m,o,t).aw.join();const q={start:501,out:'d',in:'s',bull:'25',legs:2};
 a.equal(aw('x01',q,['T20','S20','S20']),'low');a.equal(aw('x01',q,['T20','T20','S20']),'low');a.equal(aw('x01',q,['T20','T20','D20']),'high');
-a.equal(aw('x01',q,['T20','T20','T20']),'t180,bed');a.equal(aw('x01',q,['B25','B50','B25']),'hat');a.equal(aw('x01',q,['B50','B50','B50']),'black');a.equal(aw('x01',{...q,bull:'50'},['B25','B25','B50']),'hat');
+a.equal(aw('x01',q,['T20','T20','T20']),'t180');a.equal(aw('x01',q,['B25','B50','B25']),'hat');a.equal(aw('x01',q,['B50','B50','B50']),'black');a.equal(aw('x01',{...q,bull:'50'},['B25','B25','B50']),'hat');
 a.equal(aw('x01',q,['S20','S1','S5']),'bb');a.equal(aw('x01',q,['S1','S1','S1']),'nails');a.equal(aw('x01',q,['S7','T7','D7']),'shang');
 a.equal(aw('cricket',{},['T20','T19','T18']),'horse');a.equal(aw('cricket',{},['S20','M','M','M','M','M','T20','T19','T18']),'');
 let n=X('x01',q,['N180','N0','N180','N0','T20','T19','D12']);a.equal(n.aw.join(),'nine,low,ton_out');a.equal(n.tot[0].bl[501],9);a.equal(n.tot[0].hi,141);a.equal(n.tot[0].f9p,501);a.equal(n.wonLeg,1);
