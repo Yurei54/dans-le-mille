@@ -1,4 +1,5 @@
 [
+ {"id": 17, "d": "2027-01-01", "t": "L’arbitre", "l": ["+Une vraie voix annonce les tours, à qui c’est de jouer, les beaux coups, les ratés et qui gagne.", "+Choisis comment il t’appelle en modifiant ton perso : ton pseudo, un surnom, ou rien.", "=Trop bavard ? Il se coupe dans Réglages."]},
  {"id": 16, "d": "2026-12-30", "t": "Les animations sont là", "l": ["+Principal, le premier thème complet : vingt animations, de la victoire au Bucket of Nails.", "+Dans Mon style, onglet Animations : Personnalisé pour choisir figure par figure, avec le son que tu veux.", "=D’autres thèmes arrivent. Le prochain : Néon."]},
  {"id": 15, "d": "2026-12-30", "t": "Le jeu sur tablette", "l": ["+Couche ta tablette : les scores passent en géant à gauche, les touches à droite, et tout tient à l’écran.", "=Tablette Android : installe la nouvelle version de l’appli, le lien est en haut de l’accueil. Sur téléphone, rien à faire."]},
  {"id": 14, "d": "2026-12-29", "t": "Animations en chantier", "l": ["~On refait toutes les animations, une par une, en beaucoup plus beau."]},
