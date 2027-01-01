@@ -27,17 +27,27 @@ for f,g,K in SRC:
 p=f'{D}/../../snd/arbitre-{N}.mp3';subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','96k','-map_metadata','-1',p],input=np.concatenate(o).astype(np.float32).tobytes(),check=True)
 J=f'{D}/../jeu.html';h=open(J).read();l="const ARB="+json.dumps(T,separators=(',',':')).replace('"',"'")+f",ARF='snd/arbitre-{N}.mp3';";h,n=re.subn(r"const ARB=.*?;",lambda m:l,h,count=1);assert n==1;open(J,'w').write(h);print(len(T),'phrases',round(at,1),'s',os.path.getsize(p))
 
-# nombres et mots du score : fichier a part (24 kHz, debit +14 % sans changer la hauteur), table ARNB
-B=json.load(open(f'{D}/nombres.json'));M=[(.01,.64),(.80,1.43),(1.60,2.18),(2.29,2.92),(3.00,3.86),(3.99,4.62),(4.78,5.43),(5.57,6.29),(6.42,7.02)];NB=1
+# nombres et mots du score : fichier a part (24 kHz, debit +6 %), table ARNB
+B=json.load(open(f'{D}/nombres.json'));M=[(.01,.64),(.80,1.43),(1.60,2.18),(2.29,2.92),(3.00,3.86),(3.99,4.62),(4.78,5.43),(5.57,6.29),(6.42,7.02)];NB=2
 L=[('9-mots.mp3',M,['simple','double','triple','bull','dbull','rate','total','reste','score'])];i=0
 for f in('10-nombres-a.mp3','11-nombres-b.mp3','12-nombres-c.mp3'):L.append((f,B[f],[f'n{i+k}' for k in range(len(B[f]))]));i+=len(B[f])
 assert i==181
+import parselmouth
+from parselmouth.praat import call
+def lier(y,cible,duree,chute):
+    # un mot qui en annonce un autre : intonation qui reste en l'air (cible = hauteurs en Hz du debut a la fin), plus court, fin coupee net (chute = dB sous le maximum)
+    e=np.array([np.sqrt((y[i:i+441]**2).mean()) for i in range(0,len(y)-441,220)]);ok=np.where(20*np.log10(e/e.max()+1e-6)>-chute)[0];y=y[:min(len(y),(ok[-1]+2)*220)]
+    sn=parselmouth.Sound(y.astype(np.float64),SR);m=call(sn,'To Manipulation',.01,70,400);p=call('Create PitchTier','p',0,sn.duration)
+    for i,f in enumerate(cible):call(p,'Add point',sn.duration*i/(len(cible)-1),f)
+    d=call('Create DurationTier','d',0,sn.duration);call(d,'Add point',0,duree);call([p,m],'Replace pitch tier');call([d,m],'Replace duration tier');z=call(m,'Get resynthesis (overlap-add)').values[0].astype(np.float32);z[-500:]*=np.linspace(1,0,500);return z*.9
+LIE={'triple':([205,200,195,205],1,24),'double':([170,175,185,200],.96,22),'reste':([140,170,185,200],.95,19)}
 T={};o=[np.zeros(2400,np.float32)];at=.1;R2=24000
 for f,g,K in L:
     x=lit(f'{D}/{f}')
     for j,(k,(a,b)) in enumerate(zip(K,g)):
         y=x[int(a*SR):min(len(x),int(b*SR))].copy();e=np.abs(y)>.012;q=np.where(e)[0];y=y[max(0,q[0]-900):min(len(y),q[-1]+1500)];y*=min(.125/np.sqrt((y**2).mean()),.66/np.abs(y).max());y[:400]*=np.linspace(0,1,400);y[-900:]*=np.linspace(1,0,900)
-        y=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af','atempo=1.14','-ar',str(R2),'-f','f32le','-'],input=y.astype(np.float32).tobytes(),capture_output=True).stdout,np.float32)
+        if k in LIE:y=lier(y,*LIE[k])
+        y=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af','atempo=1.06','-ar',str(R2),'-f','f32le','-'],input=y.astype(np.float32).tobytes(),capture_output=True).stdout,np.float32)
         T[k]=[round(at*100),round(len(y)/R2*100)];o+=[y,np.zeros(int(.12*R2),np.float32)];at+=len(y)/R2+.12
 p=f'{D}/../../snd/arbitre-nb-{NB}.mp3';subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(R2),'-ac','1','-i','-','-b:a','64k','-map_metadata','-1',p],input=np.concatenate(o).astype(np.float32).tobytes(),check=True)
 h=open(J).read();l="const ARNB="+json.dumps(T,separators=(',',':')).replace('"',"'")+f",ARNF='snd/arbitre-nb-{NB}.mp3';";h,n=re.subn(r"const ARNB=.*?;",lambda m:l,h,count=1);assert n==1;open(J,'w').write(h);print(len(T),'nombres et mots',round(at,1),'s',os.path.getsize(p))
