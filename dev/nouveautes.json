@@ -4,7 +4,7 @@
   "d": "2027-01-02",
   "t": "Volumes, bots et records",
   "l": [
-   "+Classement du Score max : qui a fait le plus gros total. Et celui de la meilleure volée. Dans Stats, Classement.",
+   "+Classement du Score max : le meilleur score de chaque joueur, dès que tu ouvres le jeu.",
    "=Bots moins forts, et ils s’en tiennent à la moyenne écrite sur leur fiche.",
    "=Volumes refaits : l’arbitre devant, les animations un peu moins fort, la musique derrière. Tes curseurs sont remis à 70.",
    "-Les toutes premières animations sont supprimées, seules les nouvelles restent."
