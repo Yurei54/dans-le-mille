@@ -58,3 +58,11 @@ s=G('x01',{start:501,out:'d',in:'s'},['N60','T20','S1','M']);a.deepEqual(s.tot[0
 // prolongations : toujours une fin
 s=K(501,[...Array(18).fill('N45'),'N141','N141'],{cx:1},2);a(!s.over||s.ev.why);s=K(501,[...Array(20).fill('N45'),'N60','N45'],{cx:1},2);a(s.over);a.equal(s.winner,0);s=K(501,[...Array(20).fill('N45'),'N60','N60','N45','N60'],{cx:1},2);a.equal(s.winner,1);
 for(let g=0;g<700;g++){const m={id:'z'+g,mode:g%2?'clock':'defi',opt:g%2?{legs:1,lv:g%4>1?'d':'t'}:{legs:1,df:'col',ne:10,cx:g%4?1:0,pv:501,co:'l'},pl:[{},{}],t:[]};let q=E.run(m),i=0;while(!q.over&&i++<900){m.t.push(E.botThrow(m,q,1+g%3).t);q=E.run(m)}a(q.over,'sans fin '+g)}console.log('prolongations ok');
+// Colosse en solo : arret quand c'est impossible (opt.cut)
+{const Z=(pv,t,o={},n=1)=>K(pv,t,{cut:1,...o},n),N=(k,v)=>Array(k).fill('N'+v);
+s=Z(501,N(9,20));a(s.over);a(!s.ev.why);a.equal(s.tot[0].v,9);a.equal(s.cutR,1);           // 321 avec une volee
+s=Z(501,[...N(8,20),'N161']);a(!s.over);a.equal(s.P[0].left,180);                          // 180 : encore possible
+s=Z(501,[...N(8,20),'N160']);a(s.over);a.equal(s.cutR,1);
+s=Z(901,[...N(8,91),'N3'],{co:'d'});a(!s.over);a.equal(s.P[0].left,170);s=Z(901,[...N(8,91),'N4'],{co:'d'});a(s.over);a.equal(s.P[0].left,169);s=Z(901,[...N(8,91),'N2'],{co:'d'});a(s.over);
+s=Z(901,N(8,60));a(s.over);a.equal(s.cutR,2);s=Z(901,N(7,60));a(!s.over);                  // 421 en 2 tours : impossible
+a(!K(501,N(9,20)).over);a(!Z(501,N(18,20),{cx:1},2).over);a(Z(501,[...N(9,50),'N51']).ev.why);console.log('arret Colosse ok')}

@@ -6,6 +6,7 @@
   "l": [
    "+Classement du Score max : le meilleur score de chaque joueur, dès que tu ouvres le jeu. En partie, ton score perso et le meilleur score de tous s’affichent à côté de ton nom.",
    "+Ta moyenne à côté de ton nom, du 301 au 1501, sur le Colosse et les défis. Avec ta moyenne habituelle à côté.",
+   "=Colosse en solo : quand ce n’est plus possible de le finir, la partie s’arrête toute seule.",
    "=L’arbitre annonce aussi ton score, plus seulement celui de l’adversaire. Réglable dans Réglages, Voix des scores.",
    "=Bots moins forts, et ils s’en tiennent à la moyenne écrite sur leur fiche.",
    "=Volumes refaits : l’arbitre devant, les animations un peu moins fort, la musique derrière. Tes curseurs sont remis à 70.",
