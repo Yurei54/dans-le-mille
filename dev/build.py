@@ -26,6 +26,7 @@ r("const boot=d=>{","window.FL={get S(){return S},get me(){return me},save,okM,n
 s=s.replace(' Demande une invitation en Éditeur.','').replace('ou ton invitation en Éditeur','').replace('Ton accès ne permet pas de parler : il faut être Éditeur.','Ton accès ne permet pas de parler.')
 for m in re.finditer('.{60}Éditeur.{40}',s):print('RESTE',m[0])
 for f in('online.js','sw.js'):shutil.copy(D+f,O)
+w=open(O+'sw.js').read();assert w.count('const OK = [];')==1;open(O+'sw.js','w').write(w.replace('const OK = [];','const OK = '+json.dumps(sorted(d+'/'+f for d in('vid','snd','mus') for f in os.listdir(O+d)))+';'))
 # version de l'appli Android publiee, pour proposer la mise a jour dans le jeu
 v=re.search(r'versionCode="(\d+)"',open(D+'apk/AndroidManifest.xml').read())[1];o=open(O+'online.js').read();assert o.count('APKV = 0')==1;open(O+'online.js','w').write(o.replace('APKV = 0','APKV = '+v))
 N=json.load(open(D+'nouveautes.json'));assert [x['id'] for x in N]==list(range(len(N),0,-1)),'nouveautes.json : ids a la suite, le plus recent en premier'
