@@ -543,7 +543,9 @@ const ARNB={'simple':[10,58],'double':[80,45],'triple':[137,45],'bull':[194,55],
 const nK=n=>n<=180?['n'+n]:n<1000?[...(n>=200?['n'+Math.floor(n/100)]:[]),'n100',...(n%100?['n'+n%100]:[])]:null,
  aSeq=x=>{const o=[];for(let i=0;i<x.length;i++){const a=x[i];if(a===',')o.push(',');else if(typeof a==='number'){const k=nK(a);if(!k){if(typeof x[i-1]==='string')o.pop();continue}o.push(k)}else if(Object.hasOwn(ARNB,a))o.push([a])}return o};
 let rdA=LS.get('rdA',true);const rdOn=()=>rdA,rdX=m=>({shanghai:7,halve:hvL(m.opt).length,count:8,bmaster:m.opt?.nt||8})[m.mode]||(m.mode==='defi'?m.opt.ne===0?0:m.opt.ne||10:0),vRd=(n,m)=>n>1&&n===rdX(m)?['@td']:n>1&&n===rdX(m)-2?['@p3']:Object.hasOwn(ARB,'t'+n)?['@t'+n]:null;
-let vm=LS.get('vm','adv'),vq=[],von=0,vto,vsrc=null,vbad=false,vbuf=null;
+/* l'arbitre dit le score de tout le monde, le tien compris. « Adversaire » etait le reglage de depart : on le passe une seule fois a « Tous » */
+if(!LS.get('vmT',0)){if(LS.get('vm','adv')==='adv'&&LS.get('rdA',true))LS.set('vm','all');LS.set('vmT',1)}
+let vm=LS.get('vm','all'),vq=[],von=0,vto,vsrc=null,vbad=false,vbuf=null;
 const vIx=x=>typeof x==='number'?(x<200?x:198+x/100|0):214+VW.indexOf(x),vNum=n=>n<200?[n]:n>=1600?[]:n%100?[n-n%100,n%100]:[n];
 const vDart=t=>t==='M'||t==='N0'?['rate']:t==='B25'?['bull']:t==='B50'?['dbull']:t[0]==='N'?null:[...(t[0]==='D'?['double']:t[0]==='T'?['triple']:[]),+t.slice(1)];
 const spk=()=>von||vq.length>0,frV=()=>window.speechSynthesis?.getVoices().filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>/fr.FR/i.test(b.lang)-/fr.FR/i.test(a.lang)||b.localService-a.localService)[0];

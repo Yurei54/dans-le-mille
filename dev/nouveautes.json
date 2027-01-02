@@ -5,6 +5,7 @@
   "t": "Volumes, bots et records",
   "l": [
    "+Classement du Score max : le meilleur score de chaque joueur, dès que tu ouvres le jeu.",
+   "=L’arbitre annonce aussi ton score, plus seulement celui de l’adversaire. Réglable dans Réglages, Voix des scores.",
    "=Bots moins forts, et ils s’en tiennent à la moyenne écrite sur leur fiche.",
    "=Volumes refaits : l’arbitre devant, les animations un peu moins fort, la musique derrière. Tes curseurs sont remis à 70.",
    "-Les toutes premières animations sont supprimées, seules les nouvelles restent."
