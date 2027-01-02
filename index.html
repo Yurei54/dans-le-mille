@@ -570,13 +570,20 @@ async function vFile(x,k){if(!au())return vEnd(k);const b=await vLoad();if(von!=
  for(const a of x.flatMap((a,i)=>(a==='double'||a==='triple')&&typeof x[i+1]==='number'?[(a==='double'?'D':'T')+x[i+1]]:i&&(x[i-1]==='double'||x[i-1]==='triple')?[]:typeof a==='string'&&/^,/.test(a)?[',']:typeof a==='number'?vNum(a):[a])){if(a===','){t+=.16;continue}const i=vIx(a);if(!(i>=0&&i<VL.length)||a!==+a&&!VW.includes(a))continue;const o=AC.createBufferSource(),d=VL[i]/100;o.buffer=b;o.connect(g);o.start(t,VO[i],d+.05);t+=d*.96}
  clearTimeout(vto);vto=setTimeout(()=>vEnd(k),(t-AC.currentTime)*1000+60)}
 function stopV(){vq=[];von=0;clearTimeout(vto);try{window.Voix?.stop();window.speechSynthesis?.cancel()}catch{}if(vsrc){vsrc.disconnect();vsrc=null}}
-const vSay=x=>{vq.push(x);if(!von)vNext()},vTest=()=>{stopV();au();vSay(['triple',20]);vSay(rdOn()?[60,',','reste',121]:['total',60,',','reste',441])};
+const vSay=x=>{vq.push(x);if(!von)vNext()},vTest=()=>{stopV();au();if(rdOn())vSay([100]);else{vSay(['triple',20]);vSay(['total',60,',','reste',441])}};
 /* flèche par flèche, puis le total de la volée et ce qu'il reste */
-/* l'arbitre parle court : « soixante », puis « il reste cent vingt » seulement a portee de fermeture (170 et moins). Rien d'assemble au-dessus de 180. */
-const arP=o=>!rdOn()?o:o.map(x=>{const i=x.indexOf('reste'),y=i<0||x[i+1]<=170?x:x.slice(0,i);const s=y.indexOf('score'),z=s<0||y[s+1]<=180?y:y.slice(0,s);return z.filter((a,j)=>a!=='total'&&!(a===','&&j===z.length-1))}).filter(x=>x.length);
+/* l'arbitre ne colle jamais deux mots : il dit un enregistrement entier ou rien. En fin de volee, le score (n60).
+   Des que les phrases entieres sont dans ARNB (t20 « Triple vingt », d16 « Double seize », r120 « Il reste cent vingt », m3 « Trois marques »), elles reviennent toutes seules. */
+const aH=k=>Object.hasOwn(ARNB,k),arP=o=>!rdOn()?o:o.map(x=>{const[a,b]=x,i=x.indexOf('reste'),l=x.indexOf('marques')+x.indexOf('marque')+1,r=i>=0&&aH('r'+x[i+1])?[',','r'+x[i+1]]:[];
+ if(l>0)return aH('m'+a)?['m'+a]:[];
+ if(a==='triple'||a==='double')return aH(a[0]+b)?[a[0]+b]:[];
+ if(a==='total')return b<=180?[b,...r]:[];
+ if(i===0)return r.slice(1);
+ if(a==='score')return b<=180?[b]:[];
+ return x.length===1&&aH('t20')?x:[]}).filter(x=>x.length);
 function vTok(m,q,t){const p=q.lastBy,P=m.pl[p],e=q.ev,o=[];if(vm==='off'||isTr(m)&&vm!=='all'||vm==='adv'&&P.id===me)return o;const d=vDart(t),k=m.mode,L=q.last[p];if(d&&!(P.bot&&bfs))o.push(d);
  if(q.hit&&!rdOn())o.push([q.hit.k==='killer'?'killer':q.hit.k==='out'?'elimine':'']);
- if(!e||!L)return o.filter(x=>x[0]!=='');const pt=L.pts,sc=['x01','count','shanghai','halve','bmaster'].includes(k);
+ if(!e||!L)return arP(o.filter(x=>x[0]!==''));const pt=L.pts,sc=['x01','count','shanghai','halve','bmaster'].includes(k);
  if(e.k==='bust')o.push(rdOn()?['reste',e.left]:['bust',',','reste',e.left]);else if(e.k==='half')o.push([...(rdOn()?[]:['moitie',',']),'score',e.left]);
  else if(k==='x01')o.push(e.k==='leg'?['total',pt]:['total',pt,',','reste',q.P[p].left]);
  else if(sc)o.push(e.k==='leg'?['total',pt]:['total',pt,',','score',q.P[p].pts]);
@@ -743,7 +750,7 @@ const NT={'+':['Nouveau','n'],'~':['Amélioré','a'],'-':['Retiré','r'],'!':['A
 function news(){const r=V.nr??nwR();return `<div class="row">${B('home','','Retour','lnk')}</div><h1>Quoi de neuf</h1>${window.MAJ?.(1)?`<div style="height:14px"></div>${MAJ(1)}`:''}${upd?`<div class="cf mj" style="margin-top:14px"><b>Nouvelle version en ligne</b><p>Recharge le jeu pour en profiter. Tu ne perds rien.</p>${B('rel','','Recharger','go')}</div>`:''}${ANW?`<div style="height:14px"></div>${anP()}`:''}<div class="nl">${NEWS.map(x=>`<section class="cf${x.id>r?' nw':''}"><div class="row sp" style="flex-wrap:nowrap"><h2>${esc(x.t)}</h2><small>${new Date(x.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</small></div><ul>${x.l.map(q=>{const t=NT[q[0]];return `<li${x.id>r?' class="nv"':''}>${x.id>r?'<span class="dot" role="img" aria-label="Pas encore lu"></span>':''}${t?`<b class="${t[1]}">${t[0]}</b>`:''}<span>${esc(q.slice(1))}</span></li>`}).join('')}</ul></section>`).join('')}</div>`}
 /* une version plus récente est-elle en ligne ? version.json (écrit par build.py) change à chaque mise en ligne.
    Au retour dans le jeu, on recharge tout seul ; sinon une carte propose de recharger. Jamais en pleine partie. */
-const VER='55eb36addb';let updT=0;async function updC(back){if(document.hidden||!window.WEB||!VER||Date.now()-updT<2e4)return;updT=Date.now();try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(!v||v===VER)return;
+const VER='afb79fbf5f';let updT=0;async function updC(back){if(document.hidden||!window.WEB||!VER||Date.now()-updT<2e4)return;updT=Date.now();try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(!v||v===VER)return;
  const o=LS.get('rlv',null),calm=()=>!['game','edit','new'].includes(V.v)&&!vc&&!fx.className;if(back===true&&calm()&&!(o&&o.v===v&&Date.now()-o.t<6e5)){LS.set('rlv',{v,t:Date.now()});wrM();return location.reload()}
  if(!upd){upd=true;if(!['edit','game','new'].includes(V.v))draw()}}catch{}}
 setInterval(updC,18e4);document.addEventListener('visibilitychange',()=>updC(true));
